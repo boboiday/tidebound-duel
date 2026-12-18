@@ -1,0 +1,130 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Tidebound Duel — a deep-sea card duel</title>
+<link rel="stylesheet" href="css/table.css">
+<link rel="stylesheet" href="css/cards.css">
+<link rel="stylesheet" href="css/screens.css">
+</head>
+<body>
+<div id="stage">
+  <div id="motes" aria-hidden="true"></div>
+  <div id="vignette" aria-hidden="true"></div>
+
+  <!-- Title screen -->
+  <section id="title-screen" class="screen">
+    <div class="title-kicker">THE HOLLOW DEALER WAITS BELOW</div>
+    <h1 class="game-title">TIDEBOUND<br><span>DUEL</span></h1>
+    <p class="title-tagline">A deep-sea card duel. Match suits to spark Resonance, read the Dealer's intent, and sink his lantern before he sinks yours.</p>
+    <div id="hero-fan" aria-hidden="true"></div>
+    <div class="title-life-row">
+      <div class="title-life you"><span class="life-label">YOU</span><strong id="title-life-you">30</strong><span class="life-heart">&#10084;</span></div>
+      <div class="title-vs">VS</div>
+      <div class="title-life dealer"><span class="life-label">HOLLOW DEALER</span><strong id="title-life-dealer">30</strong><span class="life-heart">&#10084;</span></div>
+    </div>
+    <div class="difficulty-row" role="radiogroup" aria-label="Difficulty">
+      <button class="difficulty-btn" data-difficulty="calm">Calm<span>Dealer 26 life, gentle</span></button>
+      <button class="difficulty-btn selected" data-difficulty="brine">Brine<span>Dealer 30 life, sharp</span></button>
+      <button class="difficulty-btn" data-difficulty="abyss">Abyss<span>Dealer 34 life, ruthless</span></button>
+    </div>
+    <button id="play-btn" class="big-btn">Play the duel</button>
+    <div class="how-to">
+      <h2>How to play</h2>
+      <ul>
+        <li><b>Goal:</b> reduce the Hollow Dealer from 30 life to 0 before he does the same to you.</li>
+        <li><b>Mana:</b> grows by 1 each of your turns (up to 10) and refills. Cards cost the gem in their corner.</li>
+        <li><b>Play:</b> click a glowing card in your hand, or press <kbd>1</kbd>–<kbd>7</kbd> then <kbd>Enter</kbd>. Burn and Mend aim at a target you pick.</li>
+        <li><b>Attack:</b> click one of your creatures, then a highlighted enemy — or the Dealer himself. <kbd>Tab</kbd>/<kbd>&larr;</kbd><kbd>&rarr;</kbd> cycle targets, <kbd>Enter</kbd> confirms.</li>
+        <li><b>Guard</b> creatures must be attacked first. <b>Swift</b> attacks the turn it is played. <b>Pierce</b> spills excess damage to the Dealer. <b>Drain</b> heals you. <b>Echo</b> draws a card.</li>
+        <li><b>Resonance:</b> play a second card of a suit you already played this turn and it gains <b>+1/+1</b> in a flare of light. Suits combine — plan your hand around them.</li>
+        <li><b>Read the Dealer:</b> his intent banner tells you what he is eyeing. Bait him, guard up, or race him.</li>
+        <li><kbd>E</kbd> end turn &nbsp;·&nbsp; <kbd>H</kbd> help &nbsp;·&nbsp; <kbd>M</kbd> mute &nbsp;·&nbsp; <kbd>R</kbd> restart on end screens</li>
+      </ul>
+    </div>
+  </section>
+
+  <!-- Duel table -->
+  <section id="table-screen" class="screen hidden">
+    <header id="dealer-bar">
+      <div class="portrait dealer-portrait" id="dealer-face" title="The Hollow Dealer">
+        <svg viewBox="0 0 100 100" aria-hidden="true"><circle cx="50" cy="42" r="30" fill="#0b2a33"/><ellipse cx="50" cy="46" rx="19" ry="23" fill="#d8e6dd"/><circle cx="42" cy="42" r="4.5" fill="#06181f"/><circle cx="58" cy="42" r="4.5" fill="#06181f"/><circle cx="42" cy="42" r="1.6" fill="#ffd76a"/><circle cx="58" cy="42" r="1.6" fill="#ffd76a"/><path d="M38 60 Q50 68 62 60" stroke="#06181f" stroke-width="3" fill="none" stroke-linecap="round"/><path d="M20 30 Q50 4 80 30 L74 20 Q50 2 26 20 Z" fill="#123c47"/><circle cx="50" cy="12" r="5" fill="#ffd76a"/></svg>
+      </div>
+      <div class="bar-info">
+        <div class="bar-name">THE HOLLOW DEALER</div>
+        <div class="intent-banner" id="intent-banner">The Dealer shuffles in the dark…</div>
+      </div>
+      <div class="bar-stats">
+        <div class="stat-chip life-chip" id="dealer-life-chip"><span class="chip-label">LIFE</span><strong id="dealer-life">30</strong></div>
+        <div class="stat-chip"><span class="chip-label">MANA</span><strong id="dealer-mana">0</strong></div>
+        <div class="stat-chip"><span class="chip-label">DECK</span><strong id="dealer-deck">20</strong></div>
+        <div class="stat-chip score-chip"><span class="chip-label">ROUNDS</span><strong id="score-line">0 – 0</strong></div>
+      </div>
+    </header>
+
+    <div id="dealer-hand" class="hand-row dealer-hand"></div>
+    <div id="dealer-board" class="board-row"></div>
+
+    <div id="table-middle">
+      <div id="turn-banner">Your turn</div>
+      <div id="resonance-hint"></div>
+      <button id="end-turn-btn" class="big-btn small">End turn <kbd>E</kbd></button>
+      <div class="middle-btns">
+        <button id="help-btn" class="mini-btn" title="Help (H)">? Help</button>
+        <button id="mute-btn" class="mini-btn" title="Mute (M)">&#128266; Sound</button>
+      </div>
+    </div>
+
+    <div id="player-board" class="board-row"></div>
+
+    <footer id="player-bar">
+      <div class="portrait player-portrait">
+        <svg viewBox="0 0 100 100" aria-hidden="true"><circle cx="50" cy="46" r="30" fill="#123c47"/><ellipse cx="50" cy="48" rx="18" ry="21" fill="#f2d7b6"/><circle cx="43" cy="44" r="3.4" fill="#17303a"/><circle cx="57" cy="44" r="3.4" fill="#17303a"/><path d="M41 60 Q50 66 59 60" stroke="#17303a" stroke-width="3" fill="none" stroke-linecap="round"/><path d="M24 34 Q50 12 76 34 L70 24 Q50 8 30 24 Z" fill="#8a5a1d"/><circle cx="50" cy="16" r="4.5" fill="#7fe7dc"/></svg>
+      </div>
+      <div class="bar-info">
+        <div class="bar-name">YOU · DIVER OF THE LAST LANTERN</div>
+        <div id="mana-row" aria-label="Mana crystals"></div>
+      </div>
+      <div class="bar-stats">
+        <div class="stat-chip life-chip" id="player-life-chip"><span class="chip-label">LIFE</span><strong id="player-life">30</strong></div>
+        <div class="stat-chip"><span class="chip-label">DECK</span><strong id="player-deck">20</strong></div>
+      </div>
+    </footer>
+    <div id="player-hand" class="hand-row player-hand"></div>
+    <aside id="action-log" aria-label="Recent actions"></aside>
+  </section>
+
+  <!-- End screens -->
+  <section id="end-screen" class="screen hidden">
+    <div id="end-flourish" aria-hidden="true"></div>
+    <h1 id="end-title">VICTORY</h1>
+    <p id="end-subtitle"></p>
+    <div id="end-stats"></div>
+    <button id="again-btn" class="big-btn">Play again</button>
+    <p class="end-hint">Press <kbd>R</kbd> to play again · <kbd>T</kbd> for the title screen</p>
+  </section>
+
+  <!-- Help overlay -->
+  <div id="help-overlay" class="hidden">
+    <div class="help-card">
+      <h2>How to play Tidebound Duel</h2>
+      <ul>
+        <li>Reduce the Hollow Dealer to 0 life. Your creatures attack enemy creatures or his face — but <b>Guard</b> creatures must be dealt with first.</li>
+        <li>Mana grows 1 per turn to 10 and refills each turn. You draw 1 card per turn; hands hold up to 7, boards up to 5.</li>
+        <li><b>Swift</b> attacks immediately. <b>Pierce</b> spills excess damage to the Dealer. <b>Drain</b> heals you for damage dealt. <b>Burn</b> deals damage when played. <b>Mend</b> heals when played. <b>Echo</b> draws when played.</li>
+        <li><b>Resonance:</b> the second card of a suit you play in one turn gains +1/+1. Chain suits to build a monster.</li>
+        <li>The Dealer's <b>intent banner</b> reveals his plan — counter it before you end your turn.</li>
+        <li>When a deck runs out, fatigue bites harder every draw. Do not stall forever.</li>
+        <li>Controls: click to select and target · <kbd>1</kbd>–<kbd>7</kbd> pick a hand card · <kbd>&larr;</kbd><kbd>&rarr;</kbd> cycle targets · <kbd>Enter</kbd> confirm · <kbd>E</kbd> end turn · <kbd>H</kbd> help · <kbd>M</kbd> mute · <kbd>Esc</kbd> cancel</li>
+      </ul>
+      <button id="help-close" class="big-btn small">Back to the duel</button>
+    </div>
+  </div>
+
+  <div id="fx-layer" aria-hidden="true"></div>
+  <div id="toast" class="hidden"></div>
+</div>
+<script type="module" src="src/main.js"></script>
+</body>
+</html>
